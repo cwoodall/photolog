@@ -1,0 +1,53 @@
+{{- $pages := slice -}}
+{{- if .IsHome }}{{ $pages = where site.RegularPages "Section" "photos" }}{{ else }}{{ $pages = .RegularPages }}{{ end -}}
+{{- $pages = $pages.ByDate.Reverse -}}
+{{- with site.Config.Services.RSS.Limit }}{{ if ge . 1 }}{{ $pages = $pages | first . }}{{ end }}{{ end -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ if .IsHome }}{{ site.Title }}{{ else }}#{{ .Title }} · {{ site.Title }}{{ end }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ site.Params.description }}</description>
+    <language>{{ site.Language.Lang }}</language>
+    <generator>Hugo</generator>
+    {{- with site.Params.license }}{{ if .url }}
+    <copyright>© {{ now.Year }} {{ site.Params.author | default site.Title }}. Photos and text: {{ .name }}, {{ .url }}</copyright>
+    {{- end }}{{ end }}
+    {{- with $pages }}
+    <lastBuildDate>{{ (index . 0).Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "rss" }}
+    <atom:link href="{{ .Permalink }}" rel="self" type="application/rss+xml"/>
+    {{- end }}
+    {{- range $pages }}
+    {{- $p := . }}
+    {{- $img := partial "feed-image.html" . }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <guid isPermaLink="true">{{ .Permalink }}</guid>
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+      {{- range .GetTerms "tags" }}
+      <category>{{ .Title }}</category>
+      {{- end }}
+      {{- /* Enclosure: the cover. Description: every photo, then the text. */}}
+      {{- with $img }}
+      <enclosure url="{{ .Permalink }}" length="{{ len .Content }}" type="image/jpeg"/>
+      {{- end }}
+      {{- $html := "" }}
+      {{- $photos := partial "photo-list.html" . }}
+      {{- if gt (len $photos) 1 }}
+      {{- range $photos }}
+      {{- $f := .img }}{{ if gt .img.Width 1200 }}{{ $f = .img.Resize "1200x jpg q80" }}{{ end }}
+      {{- $html = printf `%s<p><img src="%s" width="%d" height="%d" alt="%s"></p>` $html $f.Permalink $f.Width $f.Height (htmlEscape .alt) }}
+      {{- end }}
+      {{- else }}
+      {{- with $img }}
+      {{- $html = printf `<p><img src="%s" width="%d" height="%d" alt="%s"></p>` .Permalink .Width .Height (htmlEscape ($p.Params.alt | default $p.Title)) }}
+      {{- end }}
+      {{- end }}
+      <description>{{ printf "%s%s" $html (partial "linkify-hashtags.html" (dict "page" $p "absolute" true)) | transform.XMLEscape | safeHTML }}</description>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

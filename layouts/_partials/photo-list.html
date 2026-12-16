@@ -1,0 +1,16 @@
+{{- /* A post's photos in order, as (dict "img" RESOURCE "alt" STRING): the
+     "images" list for triptychs and galleries, else the single photo, else none. */ -}}
+{{- $out := slice -}}
+{{- with .Params.images -}}
+  {{- range $i, $e := . -}}
+    {{- with $.Resources.Get (string $e.src) -}}
+      {{- $alt := string ($e.alt | default (printf "%s, photo %d" $.Title (add $i 1))) -}}
+      {{- $out = $out | append (dict "img" . "alt" $alt) -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with partial "photo-resource.html" . -}}
+    {{- $out = $out | append (dict "img" . "alt" ($.Params.alt | default $.Title)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

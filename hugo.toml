@@ -1,0 +1,53 @@
+# Overridden at build time by the GitHub Pages workflow (--baseURL).
+baseURL = "https://example.com/"
+title = "Photos"
+locale = "en-US"
+# Posts carry the time they were published; never hide one because of clock skew.
+buildFuture = true
+# Keep term titles as typed (#sunset, not #Sunset).
+capitalizeListTitles = false
+enableRobotsTXT = true
+
+[pagination]
+  pagerSize = 60
+
+[taxonomies]
+  tag = "tags"
+
+[outputs]
+  home = ["html", "rss"]
+  section = ["html"]       # /photos/ duplicates the home feed, so no feed here
+  taxonomy = ["html"]
+  term = ["html", "rss"]   # /tags/<tag>/index.xml
+
+[services.rss]
+  limit = 50
+
+# Raw HTML in posts is dropped. Don't change this: blurbs come from a web form.
+[markup.goldmark.renderer]
+  unsafe = false
+
+[imaging]
+  resampleFilter = "lanczos"
+  [imaging.jpeg]
+    quality = 80
+  [imaging.webp]
+    quality = 78
+
+[params]
+  description = "Photos and short notes."
+  author = "Chris Woodall"
+
+  # License for photos and text, shown in the footer, page metadata and feeds.
+  # The layouts and other code are MIT (see LICENSE and LICENSE-CONTENT.md).
+  [params.license]
+    name = "CC BY-NC 4.0"
+    url = "https://creativecommons.org/licenses/by-nc/4.0/"
+
+  # Comments via giscus (GitHub Discussions). Off while any of these is empty.
+  # Get the IDs from https://giscus.app after enabling Discussions on the repo.
+  [params.giscus]
+    repo = ""          # "owner/photos-site"
+    repoId = ""        # "R_kgDO..."
+    category = "Comments"
+    categoryId = ""    # "DIC_kwDO..."

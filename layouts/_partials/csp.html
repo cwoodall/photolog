@@ -1,0 +1,15 @@
+{{- /*
+  GitHub Pages can't send HTTP headers, so the Content-Security-Policy is a meta tag.
+  The site needs no JavaScript, except giscus comments on photo pages when configured.
+*/ -}}
+{{- $script := "'none'" -}}
+{{- $frame := "'none'" -}}
+{{- $style := "'self'" -}}
+{{- if and .IsPage (partial "comments-enabled.html" .) -}}
+  {{- /* giscus client.js adds an iframe and its default.css; it makes no fetches. */ -}}
+  {{- $script = "'self' https://giscus.app" -}}
+  {{- $frame = "https://giscus.app" -}}
+  {{- $style = "'self' https://giscus.app" -}}
+{{- end }}
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src {{ $style }}; script-src {{ $script }}; frame-src {{ $frame }}; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">

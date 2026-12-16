@@ -1,0 +1,24 @@
+{{- /*
+  (dict "page" PAGE "absolute" BOOL): the page's content with #hashtags linked to tag pages.
+
+  Only tags matching ^[a-z][a-z0-9_]*$ are linked. That restriction is what makes
+  the safeHTML below safe: nothing but [a-z0-9_] from the post goes into the markup.
+  The prefix class also skips '"', "'" and '=' so attribute values are never touched,
+  and ';' because Goldmark writes a literal "&#tag" as "&amp;#tag" (post.HashtagRE
+  skips "&#" too). Otherwise the rule matches photopost's post.HashtagRE.
+*/ -}}
+{{- $p := .page -}}
+{{- $content := string $p.Content -}}
+{{- $seen := slice -}}
+{{- range $p.Params.tags -}}
+  {{- $t := lower (string .) -}}
+  {{- if and (not (in $seen $t)) (findRE `^[a-z][a-z0-9_]*$` $t) -}}
+    {{- $seen = $seen | append $t -}}
+    {{- with site.GetPage (printf "/tags/%s" $t) -}}
+      {{- $url := cond $.absolute .Permalink .RelPermalink -}}
+      {{- $re := printf `(?i)(^|[^\w&/#"'=;])(#%s)\b` $t -}}
+      {{- $content = replaceRE $re (printf `${1}<a class="hashtag" href="%s">${2}</a>` $url) $content -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $content | safeHTML -}}

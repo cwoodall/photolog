@@ -1,0 +1,13 @@
+{{- /* Decided by date, so it doesn't depend on which way Hugo's Prev/Next point. */ -}}
+{{- $older := false }}{{ $newer := false -}}
+{{- range slice .PrevInSection .NextInSection -}}
+  {{- with . -}}
+    {{- if .Date.Before $.Date }}{{ $older = . }}{{ else }}{{ $newer = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if or $older $newer }}
+<nav class="pager" aria-label="More photos">
+  {{- with $older }}<a href="{{ .RelPermalink }}" rel="prev">← Older</a>{{ else }}<span></span>{{ end }}
+  {{- with $newer }}<a href="{{ .RelPermalink }}" rel="next">Newer →</a>{{ else }}<span></span>{{ end }}
+</nav>
+{{- end }}

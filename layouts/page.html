@@ -1,0 +1,30 @@
+{{ define "main" }}
+{{- $photos := partial "photo-list.html" . }}
+<article class="photo{{ if not $photos }} text-post{{ end }}">
+  {{- if gt (len $photos) 1 }}
+  {{- if and (eq .Params.display "triptych") (eq (len $photos) 3) }}
+  {{- partial "triptych.html" $photos }}
+  {{- else }}
+  {{- partial "gallery.html" $photos }}
+  {{- end }}
+  {{- else }}{{ with $photos }}
+  <figure class="photo-figure">
+    {{- partial "responsive-img.html" (dict "img" (index . 0).img "alt" (index . 0).alt "eager" true "sizes" "(min-width: 1200px) 1200px, 100vw") }}
+  </figure>
+  {{- end }}{{ end }}
+  <div class="caption">
+    <h1{{ if .Param "hidetitle" }} class="visually-hidden"{{ end }}>{{ .Title }}</h1>
+    <div class="blurb">{{ partial "linkify-hashtags.html" (dict "page" . "absolute" false) }}</div>
+    <p class="meta">
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "January 2, 2006" }}</time>
+      {{- with .Params.taken }}{{ $t := time.AsTime . }}{{ if ne ($t.Format "2006-01-02") ($.Date.Format "2006-01-02") }}
+      <span>· taken {{ $t.Format "January 2, 2006" }}</span>{{ end }}{{ end }}
+      {{- with .GetTerms "tags" }}
+      <span class="tags">{{ range . }}<a href="{{ .RelPermalink }}">#{{ .Title }}</a>{{ end }}</span>
+      {{- end }}
+    </p>
+  </div>
+  {{- partial "older-newer.html" . }}
+  {{- partial "comments.html" . }}
+</article>
+{{ end }}

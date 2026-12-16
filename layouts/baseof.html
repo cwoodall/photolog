@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{ site.Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{- partial "csp.html" . }}
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else if eq .Kind "term" }}#{{ .Title }} · {{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  {{- partial "head-meta.html" . }}
+  {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{- with site.Home.OutputFormats.Get "rss" }}
+  <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+  {{- end }}
+  {{- if eq .Kind "term" }}{{ with .OutputFormats.Get "rss" }}
+  <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}: #{{ $.Title }}">
+  {{- end }}{{ end }}
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-title" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    <nav>
+      {{- with site.GetPage "/tags" }}<a href="{{ .RelPermalink }}">Tags</a>{{ end }}
+      {{- with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}
+    </nav>
+  </header>
+  <main>
+    {{- block "main" . }}{{ end }}
+  </main>
+  <footer class="site-footer">
+    <span>© {{ now.Year }} {{ site.Params.author | default site.Title }}
+      {{- with site.Params.license }}{{ if .url }} · <a rel="license" href="{{ .url }}">{{ .name }}</a>{{ end }}{{ end }}</span>
+    {{- with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">Subscribe via RSS</a>{{ end }}
+  </footer>
+</body>
+</html>

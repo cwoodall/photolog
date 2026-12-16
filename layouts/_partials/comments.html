@@ -1,0 +1,18 @@
+{{- /*
+  giscus comments, loaded only when the reader asks for them: visitors who never
+  click never contact giscus.app or GitHub. One thread per post, keyed by the
+  bundle name, so it survives a change of domain.
+*/ -}}
+{{- if partial "comments-enabled.html" . }}
+{{- $g := site.Params.giscus }}
+<section class="comments">
+  <button type="button" class="show-comments" data-giscus
+    data-repo="{{ $g.repo }}" data-repo-id="{{ $g.repoid }}"
+    data-category="{{ $g.category }}" data-category-id="{{ $g.categoryid }}"
+    data-term="{{ .File.ContentBaseName }}">Show comments</button>
+  <p class="comments-note">Comments are GitHub Discussions, shown by giscus. Loading them contacts giscus.app and GitHub.</p>
+  <div class="giscus"></div>
+</section>
+{{- $js := resources.Get "js/comments.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- end }}

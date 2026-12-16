@@ -1,0 +1,3 @@
+{{- /* Hugo lowercases param keys: repoId is read as repoid. */ -}}
+{{- $g := site.Params.giscus -}}
+{{- return (and $g $g.repo $g.repoid $g.category $g.categoryid) -}}

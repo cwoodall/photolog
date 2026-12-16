@@ -1,0 +1,23 @@
+{{- /* A page collection as a grid of square tiles: the photo, or for a
+     text-only post the start of its text. */ -}}
+<ul class="grid">
+  {{- range . }}
+  {{- $p := . }}
+  <li>
+    <a href="{{ .RelPermalink }}" title="{{ .Title }}">
+      {{- with partial "photo-resource.html" . }}
+      {{- $t := .Fill "600x600 webp q72 smart" }}
+      <img src="{{ $t.RelPermalink }}" width="300" height="300" alt="{{ $p.Params.alt | default $p.Title }}" loading="lazy" decoding="async">
+      {{- with $p.Params.images }}{{ if gt (len .) 1 }}
+      <span class="count" title="{{ len . }} photos">{{ if eq $p.Params.display "triptych" }}Triptych{{ else }}{{ len . }} photos{{ end }}</span>
+      {{- end }}{{ end }}
+      {{- else }}
+      <span class="text-tile">
+        {{- if not (.Param "hidetitle") }}<strong>{{ .Title }}</strong>{{ end }}
+        <span>{{ .Plain | strings.TrimSpace | truncate 160 }}</span>
+      </span>
+      {{- end }}
+    </a>
+  </li>
+  {{- end }}
+</ul>

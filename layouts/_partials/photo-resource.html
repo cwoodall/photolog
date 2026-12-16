@@ -1,0 +1,5 @@
+{{- /* The photo of a post bundle: the file named in front matter, else the first image. */ -}}
+{{- $img := "" -}}
+{{- with .Params.image }}{{ $img = $.Resources.Get . }}{{ end -}}
+{{- if not $img }}{{ $img = .Resources.GetMatch "*.{jpg,jpeg,png,webp}" }}{{ end -}}
+{{- return $img -}}

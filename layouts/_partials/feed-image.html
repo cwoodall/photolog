@@ -1,0 +1,7 @@
+{{- /* A JPEG of the post's photo, at most 1200px wide, for feed readers. */ -}}
+{{- $out := false -}}
+{{- with partial "photo-resource.html" . -}}
+  {{- $out = . -}}
+  {{- if or (gt .Width 1200) (ne .MediaType.SubType "jpeg") }}{{ $out = .Resize "1200x jpg q80" }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

@@ -1,0 +1,15 @@
+{{- /* (dict "img" RESOURCE "alt" STRING "sizes" STRING "eager" BOOL): webp srcset, never upscaled. */ -}}
+{{- $img := .img -}}
+{{- $srcset := slice -}}
+{{- $src := $img -}}
+{{- range slice 480 1024 1600 2400 -}}
+  {{- if le . $img.Width -}}
+    {{- $r := $img.Resize (printf "%dx webp q78" .) -}}
+    {{- $srcset = $srcset | append (printf "%s %dw" $r.RelPermalink .) -}}
+    {{- if le . 1600 }}{{ $src = $r }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src.RelPermalink }}"
+  {{- with $srcset }} srcset="{{ delimit . ", " }}" sizes="{{ $.sizes | default "100vw" }}"{{ end }}
+  width="{{ $src.Width }}" height="{{ $src.Height }}" alt="{{ .alt }}"
+  {{- if .eager }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async">

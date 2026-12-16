@@ -1,0 +1,16 @@
+{{- /* Three photos side by side as equal panels, cropped to the first photo's
+     shape. Each panel opens the full photo. */ -}}
+{{- $first := (index . 0).img -}}
+{{- $w := 800 -}}
+{{- $h := int (math.Round (div (mul 800.0 $first.Height) $first.Width)) -}}
+<div class="triptych">
+  {{- range . }}
+  {{- $panel := .img.Fill (printf "%dx%d webp q78 smart" $w $h) }}
+  {{- $small := .img.Fill (printf "%dx%d webp q78 smart" (div $w 2) (div $h 2)) }}
+  {{- $full := .img }}{{ if gt .img.Width 1600 }}{{ $full = .img.Resize "1600x webp q80" }}{{ end }}
+  <a href="{{ $full.RelPermalink }}">
+    <img src="{{ $panel.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ div $w 2 }}w, {{ $panel.RelPermalink }} {{ $w }}w"
+      sizes="(min-width: 1200px) 400px, 33vw" width="{{ $w }}" height="{{ $h }}" alt="{{ .alt }}" decoding="async">
+  </a>
+  {{- end }}
+</div>

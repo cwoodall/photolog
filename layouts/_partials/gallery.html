@@ -1,0 +1,9 @@
+{{- /* Any number of photos as a grid of square crops; each opens the full photo. */ -}}
+<ul class="gallery{{ if eq (len .) 2 }} gallery-2{{ end }}">
+  {{- range $i, $e := . }}
+  {{- $t := .img.Fill "800x800 webp q75 smart" }}
+  {{- $full := .img }}{{ if gt .img.Width 1600 }}{{ $full = .img.Resize "1600x webp q80" }}{{ end }}
+  <li><a href="{{ $full.RelPermalink }}"><img src="{{ $t.RelPermalink }}" width="400" height="400" alt="{{ .alt }}"
+    {{- if lt $i 3 }} decoding="async"{{ else }} loading="lazy" decoding="async"{{ end }}></a></li>
+  {{- end }}
+</ul>
