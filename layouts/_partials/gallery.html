@@ -1,9 +1,32 @@
-{{- /* Any number of photos as a grid of square crops; each opens the full photo. */ -}}
-<ul class="gallery{{ if eq (len .) 2 }} gallery-2{{ end }}">
-  {{- range $i, $e := . }}
-  {{- $t := .img.Fill "800x800 webp q75 smart" }}
-  {{- $full := .img }}{{ if gt .img.Width 1600 }}{{ $full = .img.Resize "1600x webp q80" }}{{ end }}
-  <li><a href="{{ $full.RelPermalink }}"><img src="{{ $t.RelPermalink }}" width="400" height="400" alt="{{ .alt }}"
-    {{- if lt $i 3 }} decoding="async"{{ else }} loading="lazy" decoding="async"{{ end }}></a></li>
-  {{- end }}
-</ul>
+{{- /* Two or more photos shown one at a time, with arrows.
+
+  Works without JavaScript: the strip scrolls sideways (swipe on a phone) and
+  snaps to each photo, and every slide carries its own "n / total" and
+  previous/next links to its neighbours (wrapping around). js/gallery.js only
+  makes the arrows scroll smoothly without jumping the page, and adds the
+  keyboard's arrow keys. Each photo opens full size when clicked. */ -}}
+{{- $n := len . }}
+<div class="gallery" data-gallery>
+  <ol class="gallery-track" aria-label="{{ $n }} photos">
+    {{- range $i, $e := . }}
+    {{- $prev := cond (eq $i 0) $n $i }}
+    {{- $next := cond (eq (add $i 1) $n) 1 (add $i 2) }}
+    {{- $w := 1200 }}{{ if lt .img.Width $w }}{{ $w = .img.Width }}{{ end }}
+    {{- $big := .img.Resize (printf "%dx webp q78" $w) }}
+    {{- $small := .img.Resize (printf "%dx webp q78" (div $w 2)) }}
+    {{- $full := .img }}{{ if gt .img.Width 1600 }}{{ $full = .img.Resize "1600x webp q80" }}{{ end }}
+    <li class="gallery-slide" id="photo-{{ add $i 1 }}">
+      <a class="gallery-photo" href="{{ $full.RelPermalink }}">
+        <img src="{{ $big.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ div $w 2 }}w, {{ $big.RelPermalink }} {{ $w }}w"
+          sizes="(min-width: 800px) 750px, 100vw" width="{{ $big.Width }}" height="{{ $big.Height }}" alt="{{ .alt }}"
+          {{- if eq $i 0 }} decoding="async"{{ else }} loading="lazy" decoding="async"{{ end }}>
+      </a>
+      <a class="gallery-arrow prev" href="#photo-{{ $prev }}" aria-label="Previous photo">‹</a>
+      <a class="gallery-arrow next" href="#photo-{{ $next }}" aria-label="Next photo">›</a>
+      <span class="gallery-count">{{ add $i 1 }} / {{ $n }}</span>
+    </li>
+    {{- end }}
+  </ol>
+</div>
+{{- $js := resources.Get "js/gallery.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

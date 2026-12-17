@@ -1,6 +1,8 @@
-# Overridden at build time by the GitHub Pages workflow (--baseURL).
-baseURL = "https://example.com/"
-title = "Photos"
+# Overridden at build time by the GitHub Pages workflow (--baseURL). Published
+# as a project site of the account whose Pages domain is cwoodall.com, so it
+# lives under /photolog/: every link goes through RelPermalink/relURL.
+baseURL = "https://cwoodall.com/photolog/"
+title = "Photolog"
 locale = "en-US"
 # Posts carry the time they were published; never hide one because of clock skew.
 buildFuture = true
@@ -38,6 +40,11 @@ enableRobotsTXT = true
   description = "Photos and short notes."
   author = "Chris Woodall"
 
+  # The main site: the header's name links there, as on cwoodall.com itself.
+  [params.parent]
+    name = "cwoodall.com"
+    url = "https://cwoodall.com/"
+
   # License for photos and text, shown in the footer, page metadata and feeds.
   # The layouts and other code are MIT (see LICENSE and LICENSE-CONTENT.md).
   [params.license]
@@ -47,7 +54,7 @@ enableRobotsTXT = true
   # Comments via giscus (GitHub Discussions). Off while any of these is empty.
   # Get the IDs from https://giscus.app after enabling Discussions on the repo.
   [params.giscus]
-    repo = ""          # "owner/photos-site"
+    repo = ""          # "cwoodall/photolog"
     repoId = ""        # "R_kgDO..."
     category = "Comments"
     categoryId = ""    # "DIC_kwDO..."
