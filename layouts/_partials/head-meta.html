@@ -1,5 +1,5 @@
 {{- $desc := site.Params.description -}}
-{{- if .IsPage }}{{ with .Plain | strings.TrimSpace }}{{ $desc = . | truncate 160 }}{{ end }}{{ end }}
+{{- if .IsPage }}{{ with .Plain | htmlUnescape | strings.TrimSpace }}{{ $desc = . | truncate 160 }}{{ end }}{{ end }}
 <meta name="description" content="{{ $desc }}">
 <link rel="canonical" href="{{ .Permalink }}">
 {{- with site.Params.license }}{{ with .url }}

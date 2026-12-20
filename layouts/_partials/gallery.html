@@ -2,7 +2,7 @@
 
   Works without JavaScript: the strip scrolls sideways (swipe on a phone) and
   snaps to each photo, and every slide carries its own "n / total" and
-  previous/next links to its neighbours (wrapping around). js/gallery.js only
+  previous/next links to its neighbours (wrapping around). js/gallery.ts only
   makes the arrows scroll smoothly without jumping the page, and adds the
   keyboard's arrow keys. Each photo opens full size when clicked. */ -}}
 {{- $n := len . }}
@@ -28,5 +28,5 @@
     {{- end }}
   </ol>
 </div>
-{{- $js := resources.Get "js/gallery.js" | minify | fingerprint }}
+{{- $js := resources.Get "js/gallery.ts" | js.Build (dict "target" "es2020" "minify" true "format" "iife") | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
