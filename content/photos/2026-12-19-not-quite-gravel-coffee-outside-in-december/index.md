@@ -5,6 +5,7 @@ tags:
   - "nqg"
   - "bikes"
   - "coffee_outside"
+  - "om_pen"
 image: "not-quite-gravel-coffee-outside-in-december-1.jpg"
 alt: "Making some coffee into an awesome mug"
 display: "gallery"
@@ -33,4 +34,4 @@ Not Quit Gravel Coffee Outside in December
 
 Met up for some coffee, made it outside and then headed around Horn Pond. A chill 20 miles but I ended up being pretty tired by the end. December can be a hard fitness month, but it was great to get outside with awesome people
 
-#nqg #bikes #coffee_outside
+#nqg #bikes #coffee_outside #om_pen
