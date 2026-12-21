@@ -2,7 +2,7 @@
 title: "Riding in the Fells"
 date: 2026-12-20T22:00:34-05:00
 tags:
-  - "biking"
+  - "bikes"
 image: "riding-in-the-fells-1.jpg"
 display: "triptych"
 images:
@@ -13,4 +13,4 @@ taken: 2026-12-20
 hideTitle: true
 ---
 
-Riding in the Fells #biking
+Riding in the Fells #bikes
