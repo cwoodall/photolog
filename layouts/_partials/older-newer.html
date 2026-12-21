@@ -1,4 +1,6 @@
-{{- /* Decided by date, so it doesn't depend on which way Hugo's Prev/Next point. */ -}}
+{{- /* Newer on the left, older on the right, as on the grid and its pages;
+     the arrow keys follow them (js/keys.ts). Decided by date, so it doesn't
+     depend on which way Hugo's Prev/Next point. */ -}}
 {{- $older := false }}{{ $newer := false -}}
 {{- range slice .PrevInSection .NextInSection -}}
   {{- with . -}}
@@ -6,8 +8,8 @@
   {{- end -}}
 {{- end -}}
 {{- if or $older $newer }}
-<nav class="pager" aria-label="More photos">
-  {{- with $older }}<a href="{{ .RelPermalink }}" rel="prev">← Older</a>{{ else }}<span></span>{{ end }}
-  {{- with $newer }}<a href="{{ .RelPermalink }}" rel="next">Newer →</a>{{ else }}<span></span>{{ end }}
+<nav class="pager post-pager" aria-label="More posts">
+  {{- with $newer }}<a href="{{ .RelPermalink }}" rel="prev" data-key="ArrowLeft" aria-keyshortcuts="ArrowLeft" title="{{ .Title }} (← key)">← Newer</a>{{ else }}<span></span>{{ end }}
+  {{- with $older }}<a href="{{ .RelPermalink }}" rel="next" data-key="ArrowRight" aria-keyshortcuts="ArrowRight" title="{{ .Title }} (→ key)">Older →</a>{{ else }}<span></span>{{ end }}
 </nav>
 {{- end }}

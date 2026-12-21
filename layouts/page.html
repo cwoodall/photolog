@@ -12,6 +12,8 @@
     {{- partial "responsive-img.html" (dict "img" (index . 0).img "alt" (index . 0).alt "eager" true "sizes" "100vw") }}
   </figure>
   {{- end }}{{ end }}
+  {{- /* Right under the photos, so moving on needs no scrolling. */}}
+  {{- partial "older-newer.html" . }}
   <div class="caption">
     <h1{{ if .Param "hidetitle" }} class="visually-hidden"{{ end }}>{{ .Title }}</h1>
     <div class="blurb">{{ partial "linkify-hashtags.html" (dict "page" . "absolute" false) }}</div>
@@ -24,7 +26,6 @@
       {{- end }}
     </p>
   </div>
-  {{- partial "older-newer.html" . }}
   {{- partial "comments.html" . }}
 </article>
 {{ end }}

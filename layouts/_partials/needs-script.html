@@ -1,0 +1,10 @@
+{{- /* Whether a page loads js/site.ts: a post (its arrow keys, maybe a
+     gallery), or a grid of more than one page (arrow keys for its pages).
+     csp.html allows the script on exactly these pages. */ -}}
+{{- $yes := .IsPage -}}
+{{- if not .IsPage -}}
+  {{- $pages := .RegularPages -}}
+  {{- if .IsHome }}{{ $pages = where site.RegularPages "Section" "photos" }}{{ end -}}
+  {{- if and (in (slice "home" "section" "term") .Kind) (gt (len $pages) site.Params.pagerSize) }}{{ $yes = true }}{{ end -}}
+{{- end -}}
+{{- return $yes -}}

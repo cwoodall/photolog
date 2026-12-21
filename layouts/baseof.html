@@ -14,6 +14,10 @@
   {{- if eq .Kind "term" }}{{ with .OutputFormats.Get "rss" }}
   <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}: #{{ $.Title }}">
   {{- end }}{{ end }}
+  {{- if partial "needs-script.html" . }}
+  {{- $js := resources.Get "js/site.ts" | js.Build (dict "target" "es2020" "minify" true "format" "iife") | fingerprint }}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{- end }}
 </head>
 <body>
   {{- /* Laid out like cwoodall.com's header: the name, then "/"-separated links. */}}

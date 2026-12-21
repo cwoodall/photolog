@@ -1,15 +1,11 @@
 {{- /*
   GitHub Pages can't send HTTP headers, so the Content-Security-Policy is a meta tag.
-  The site needs no JavaScript, except the gallery's arrow keys (js/gallery.ts,
-  served from the site itself) and giscus comments when configured.
+  The site needs no JavaScript, except its own js/site.ts (arrow keys and
+  galleries, served from the site itself, see needs-script.html) and giscus
+  comments when configured.
 */ -}}
 {{- $script := "'none'" -}}
-{{- if .IsPage -}}
-  {{- $photos := partial "photo-list.html" . -}}
-  {{- if and (gt (len $photos) 1) (not (and (eq .Params.display "triptych") (eq (len $photos) 3))) -}}
-    {{- $script = "'self'" -}}
-  {{- end -}}
-{{- end -}}
+{{- if partial "needs-script.html" . }}{{ $script = "'self'" }}{{ end -}}
 {{- $frame := "'none'" -}}
 {{- $style := "'self'" -}}
 {{- if and .IsPage (partial "comments-enabled.html" .) -}}

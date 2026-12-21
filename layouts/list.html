@@ -1,6 +1,6 @@
 {{ define "main" }}
 <h1 class="list-title">{{ if eq .Kind "term" }}#{{ .Title }}{{ else }}{{ .Title }}{{ end }}</h1>
-{{- $pager := .Paginate .Pages.ByDate.Reverse }}
+{{- $pager := .Paginate .Pages.ByDate.Reverse site.Params.pagerSize }}
 {{- partial "photo-grid.html" $pager.Pages }}
 {{- partial "pager.html" $pager }}
 {{- if eq .Kind "term" }}{{ with .OutputFormats.Get "rss" }}

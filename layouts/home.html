@@ -2,7 +2,7 @@
 {{- $pages := where site.RegularPages "Section" "photos" }}
 {{- with site.Params.description }}<p class="intro">{{ . }}</p>{{ end }}
 {{- if $pages }}
-{{- $pager := .Paginate $pages.ByDate.Reverse }}
+{{- $pager := .Paginate $pages.ByDate.Reverse site.Params.pagerSize }}
 {{- partial "photo-grid.html" $pager.Pages }}
 {{- partial "pager.html" $pager }}
 {{- else }}

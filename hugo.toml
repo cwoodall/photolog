@@ -10,9 +10,6 @@ buildFuture = true
 capitalizeListTitles = false
 enableRobotsTXT = true
 
-[pagination]
-  pagerSize = 60
-
 [taxonomies]
   tag = "tags"
 
@@ -39,6 +36,8 @@ enableRobotsTXT = true
 [params]
   description = "Photos and short notes."
   author = "Chris Woodall"
+  # Posts per page of the grid (home, tags). Templates read it from here.
+  pagerSize = 60
 
   # The main site: the header's name links there, as on cwoodall.com itself.
   [params.parent]

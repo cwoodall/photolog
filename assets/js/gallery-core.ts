@@ -9,9 +9,14 @@ export interface GalleryParts {
   track: HTMLElement;
   /** Selector for the previous/next links inside the gallery (".next" marks forward). */
   arrow: string;
+  /**
+   * An arrow key past the first or last photo: return true if it was dealt
+   * with (the site goes on to the next post); otherwise the gallery wraps.
+   */
+  pastEnd?: (forward: boolean) => boolean;
 }
 
-export function enhanceGallery(gallery: HTMLElement, { track, arrow }: GalleryParts): void {
+export function enhanceGallery(gallery: HTMLElement, { track, arrow, pastEnd }: GalleryParts): void {
   const count = track.children.length;
   if (count < 2) return;
   // While a smooth scroll is under way, the slide it is heading for counts as
@@ -44,9 +49,11 @@ export function enhanceGallery(gallery: HTMLElement, { track, arrow }: GalleryPa
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if ((event.target as Element | null)?.closest("input, textarea, select, [contenteditable]")) return;
     if (gallery.offsetParent === null) return;
-    if (event.key === "ArrowRight") show(current() + 1);
-    else if (event.key === "ArrowLeft") show(current() - 1);
-    else return;
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
     event.preventDefault();
+    const next = current() + step;
+    if ((next < 0 || next >= count) && pastEnd?.(step > 0)) return;
+    show(next);
   });
 }
