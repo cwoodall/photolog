@@ -1,5 +1,5 @@
 ---
-title: "Riding in the Fells"
+title: "Single-speed riding in the Fells"
 date: 2026-12-20T22:00:34-05:00
 tags:
   - "bikes"
@@ -13,4 +13,6 @@ taken: 2026-12-20
 hideTitle: true
 ---
 
-Riding in the Fells #bikes
+Single-speed riding in the Fells.
+
+The simplicity of riding a single speed in the woods is great. #bikes
