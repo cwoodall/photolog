@@ -8,8 +8,8 @@
   {{- partial "gallery.html" $photos }}
   {{- end }}
   {{- else }}{{ with $photos }}
-  <figure class="photo-figure">
-    {{- partial "responsive-img.html" (dict "img" (index . 0).img "alt" (index . 0).alt "eager" true "sizes" "(min-width: 1200px) 1200px, 100vw") }}
+  <figure class="photo-figure wide">
+    {{- partial "responsive-img.html" (dict "img" (index . 0).img "alt" (index . 0).alt "eager" true "sizes" "100vw") }}
   </figure>
   {{- end }}{{ end }}
   <div class="caption">

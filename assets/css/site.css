@@ -1,5 +1,6 @@
 /* Matches cwoodall.com (the cwoodall-hugo repo): Inconsolata, near-black on
-   white, red links, a 750px column, and a header of "name  link / link". */
+   white, red links, a 750px column, and a header of "name  link / link".
+   On a post's page the photos leave the column and use the whole width. */
 
 /* Inconsolata, self-hosted (the CSP allows no outside fonts). One variable
    file per subset covers weights 400-700. SIL OFL 1.1: static/fonts/OFL.txt.
@@ -50,7 +51,7 @@ img { max-width: 100%; height: auto; }
 }
 .muted { color: var(--muted); }
 
-.site-header, .site-footer, main { max-width: calc(var(--max-width) + 32px); margin: 0 auto; padding: 0 16px; }
+.site-header, .site-footer { max-width: calc(var(--max-width) + 32px); margin: 0 auto; padding: 0 16px; }
 .site-header {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding-top: 40px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
@@ -68,7 +69,15 @@ img { max-width: 100%; height: auto; }
 .site-header nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; white-space: nowrap; }
 .site-header nav span { color: var(--muted); }
 .site-header nav a[aria-current] { text-decoration: underline; }
+/* The column is the middle track of a grid as wide as the window, so
+   anything can span all three tracks to use the whole width. */
+main, .photo {
+  display: grid;
+  grid-template-columns: 1fr min(var(--max-width), 100% - 32px) 1fr;
+}
 main { padding-top: 20px; }
+main > *, .photo > * { grid-column: 2; min-width: 0; }
+main > .photo, .photo > .wide { grid-column: 1 / -1; }
 .site-footer {
   margin-top: 48px; padding-top: 16px; padding-bottom: 40px;
   border-top: 1px solid var(--line); text-align: center; max-width: none;
@@ -102,10 +111,10 @@ main { padding-top: 20px; }
 .grid a:hover .text-tile { color: var(--accent); }
 .text-post .caption { margin-top: 8px; }
 
-/* Single photo */
-.photo-figure { margin: 0 -16px; background: var(--tile); display: flex; justify-content: center; }
-@media (min-width: 700px) { .photo-figure { margin: 0; } }
-.photo-figure img { display: block; width: auto; max-height: 85vh; object-fit: contain; }
+/* Single photo: the whole width, unless that would make it taller than most
+   of the window; then as large as fits, on a light band. */
+.photo-figure { margin: 0; background: var(--tile); }
+.photo-figure img { display: block; width: 100%; height: auto; max-height: 85vh; object-fit: contain; }
 .caption { margin: 20px 0 0; }
 .caption h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 10px; }
 .blurb { font-size: 1rem; }
@@ -121,7 +130,6 @@ main { padding-top: 20px; }
   margin: 28px 0 0; font-size: 0.95rem;
 }
 .pager a { font-weight: bold; }
-main > .pager { max-width: none; }
 
 /* Tags index */
 .tag-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 18px; }
@@ -143,15 +151,15 @@ main > .pager { max-width: none; }
 /* Several photos on one post */
 
 /* Triptych: always three across, phone or desktop. */
-.triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 0 -16px; }
-@media (min-width: 700px) { .triptych { margin: 0; gap: 6px; } }
+.triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+@media (min-width: 700px) { .triptych { gap: 6px; } }
 .triptych a { display: block; background: var(--tile); }
-.triptych img { display: block; width: 100%; height: auto; }
+/* On a wide window tall panels are cropped a little more, so they fit. */
+.triptych img { display: block; width: 100%; height: auto; max-height: 85vh; object-fit: cover; }
 
 /* Gallery: one photo at a time. A strip that scrolls sideways and snaps to
-   each slide; arrows and the counter sit over the photo. */
-.gallery { margin: 0 -16px; }
-@media (min-width: 700px) { .gallery { margin: 0; } }
+   each slide; arrows and the counter sit over the photo. Slides are as tall
+   as the window is wide (square on a phone), up to most of its height. */
 .gallery-track {
   list-style: none; margin: 0; padding: 0;
   display: flex; overflow-x: auto; overscroll-behavior-x: contain;
@@ -161,7 +169,7 @@ main > .pager { max-width: none; }
 .gallery-track::-webkit-scrollbar { display: none; }
 .gallery-slide {
   position: relative; flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always;
-  height: min(75vh, 560px); display: flex; align-items: center; justify-content: center;
+  height: min(85vh, 100vw); display: flex; align-items: center; justify-content: center;
 }
 .gallery-photo { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
 .gallery-photo img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }

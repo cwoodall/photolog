@@ -21,7 +21,7 @@
     {{- end }}
     {{- range $pages }}
     {{- $p := . }}
-    {{- $img := partial "feed-image.html" . }}
+    {{- $pic := partial "feed-image.html" . }}
     <item>
       <title>{{ .Title }}</title>
       <link>{{ .Permalink }}</link>
@@ -30,21 +30,14 @@
       {{- range .GetTerms "tags" }}
       <category>{{ .Title }}</category>
       {{- end }}
-      {{- /* Enclosure: the cover. Description: every photo, then the text. */}}
-      {{- with $img }}
-      <enclosure url="{{ .Permalink }}" length="{{ len .Content }}" type="image/jpeg"/>
-      {{- end }}
+      {{- /* One picture per post, as the enclosure and above the text. With
+             several photos it is a small sheet of them, linked to the post. */}}
       {{- $html := "" }}
-      {{- $photos := partial "photo-list.html" . }}
-      {{- if gt (len $photos) 1 }}
-      {{- range $photos }}
-      {{- $f := .img }}{{ if gt .img.Width 1200 }}{{ $f = .img.Resize "1200x jpg q80" }}{{ end }}
-      {{- $html = printf `%s<p><img src="%s" width="%d" height="%d" alt="%s"></p>` $html $f.Permalink $f.Width $f.Height (htmlEscape .alt) }}
-      {{- end }}
-      {{- else }}
-      {{- with $img }}
-      {{- $html = printf `<p><img src="%s" width="%d" height="%d" alt="%s"></p>` .Permalink .Width .Height (htmlEscape ($p.Params.alt | default $p.Title)) }}
-      {{- end }}
+      {{- with $pic }}
+      <enclosure url="{{ .img.Permalink }}" length="{{ len .img.Content }}" type="image/jpeg"/>
+      {{- $html = printf `<img src="%s" width="%d" height="%d" alt="%s">` .img.Permalink .img.Width .img.Height (htmlEscape .alt) }}
+      {{- if .sheet }}{{ $html = printf `<a href="%s">%s</a>` $p.Permalink $html }}{{ end }}
+      {{- $html = printf `<p>%s</p>` $html }}
       {{- end }}
       <description>{{ printf "%s%s" $html (partial "linkify-hashtags.html" (dict "page" $p "absolute" true)) | transform.XMLEscape | safeHTML }}</description>
     </item>

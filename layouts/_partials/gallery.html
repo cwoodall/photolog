@@ -6,19 +6,29 @@
   makes the arrows scroll smoothly without jumping the page, and adds the
   keyboard's arrow keys. Each photo opens full size when clicked. */ -}}
 {{- $n := len . }}
-<div class="gallery" data-gallery>
+<div class="gallery wide" data-gallery>
   <ol class="gallery-track" aria-label="{{ $n }} photos">
     {{- range $i, $e := . }}
     {{- $prev := cond (eq $i 0) $n $i }}
     {{- $next := cond (eq (add $i 1) $n) 1 (add $i 2) }}
-    {{- $w := 1200 }}{{ if lt .img.Width $w }}{{ $w = .img.Width }}{{ end }}
-    {{- $big := .img.Resize (printf "%dx webp q78" $w) }}
-    {{- $small := .img.Resize (printf "%dx webp q78" (div $w 2)) }}
+    {{- /* 600, 1200 and 2400 pixels wide; a photo smaller than one of those
+         sizes ends the list at its own width, never upscaled. */}}
+    {{- $img := .img }}
+    {{- $srcset := slice }}
+    {{- $big := false }}
+    {{- $prev := 0 }}
+    {{- range slice 600 1200 2400 }}
+    {{- if lt $prev $img.Width }}{{ $prev = . }}
+    {{- $r := $img.Resize (printf "%dx webp q78" (int (math.Min . $img.Width))) }}
+    {{- $srcset = $srcset | append (printf "%s %dw" $r.RelPermalink $r.Width) }}
+    {{- if le . 1200 }}{{ $big = $r }}{{ end }}
+    {{- end }}
+    {{- end }}
     {{- $full := .img }}{{ if gt .img.Width 1600 }}{{ $full = .img.Resize "1600x webp q80" }}{{ end }}
     <li class="gallery-slide" id="photo-{{ add $i 1 }}">
       <a class="gallery-photo" href="{{ $full.RelPermalink }}">
-        <img src="{{ $big.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ div $w 2 }}w, {{ $big.RelPermalink }} {{ $w }}w"
-          sizes="(min-width: 800px) 750px, 100vw" width="{{ $big.Width }}" height="{{ $big.Height }}" alt="{{ .alt }}"
+        <img src="{{ $big.RelPermalink }}" srcset="{{ delimit $srcset ", " }}"
+          sizes="100vw" width="{{ $big.Width }}" height="{{ $big.Height }}" alt="{{ .alt }}"
           {{- if eq $i 0 }} decoding="async"{{ else }} loading="lazy" decoding="async"{{ end }}>
       </a>
       <a class="gallery-arrow prev" href="#photo-{{ $prev }}" aria-label="Previous photo">‹</a>

@@ -1,7 +1,18 @@
-{{- /* A JPEG of the post's photo, at most 1200px wide, for feed readers. */ -}}
+{{- /* The one picture a post has in the feeds, as (dict "img" JPEG "alt"
+     STRING "sheet" BOOL), or false for a text-only post: its photo, at most 1200px wide, or
+     a small sheet of them all for a triptych or gallery. */ -}}
 {{- $out := false -}}
-{{- with partial "photo-resource.html" . -}}
-  {{- $out = . -}}
-  {{- if or (gt .Width 1200) (ne .MediaType.SubType "jpeg") }}{{ $out = .Resize "1200x jpg q80" }}{{ end -}}
+{{- $photos := partial "photo-list.html" . -}}
+{{- if gt (len $photos) 1 -}}
+  {{- $sheet := partial "feed-sheet.html" (dict "photos" $photos "display" .Params.display) -}}
+  {{- $alts := slice -}}
+  {{- range $photos }}{{ $alts = $alts | append .alt }}{{ end -}}
+  {{- $out = dict "img" $sheet "alt" (printf "%d photos: %s" (len $photos) (delimit $alts "; ")) "sheet" true -}}
+{{- else -}}
+  {{- range $photos -}}
+    {{- $img := .img -}}
+    {{- if or (gt $img.Width 1200) (ne $img.MediaType.SubType "jpeg") }}{{ $img = $img.Resize "1200x jpg q80" }}{{ end -}}
+    {{- $out = dict "img" $img "alt" .alt "sheet" false -}}
+  {{- end -}}
 {{- end -}}
 {{- return $out -}}

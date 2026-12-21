@@ -1,16 +1,27 @@
 {{- /* Three photos side by side as equal panels, cropped to the first photo's
      shape. Each panel opens the full photo. */ -}}
 {{- $first := (index . 0).img -}}
-{{- $w := 800 -}}
-{{- $h := int (math.Round (div (mul 800.0 $first.Height) $first.Width)) -}}
-<div class="triptych">
+{{- $ratio := div (float $first.Height) $first.Width -}}
+<div class="triptych wide">
   {{- range . }}
-  {{- $panel := .img.Fill (printf "%dx%d webp q78 smart" $w $h) }}
-  {{- $small := .img.Fill (printf "%dx%d webp q78 smart" (div $w 2) (div $h 2)) }}
+  {{- /* Panels 400, 800 and 1600 pixels wide (a third of a wide window, at
+       twice its pixels); a photo smaller than one ends the list at its width. */}}
+  {{- $img := .img }}
+  {{- $srcset := slice }}
+  {{- $panel := false }}
+  {{- $prev := 0 }}
+  {{- range slice 400 800 1600 }}
+  {{- if lt $prev $img.Width }}{{ $prev = . }}
+  {{- $pw := int (math.Max 1 (math.Min . $img.Width)) }}
+  {{- $p := $img.Fill (printf "%dx%d webp q78 smart" $pw (int (math.Max 1 (math.Round (mul $ratio $pw))))) }}
+  {{- $srcset = $srcset | append (printf "%s %dw" $p.RelPermalink $pw) }}
+  {{- if le . 800 }}{{ $panel = $p }}{{ end }}
+  {{- end }}
+  {{- end }}
   {{- $full := .img }}{{ if gt .img.Width 1600 }}{{ $full = .img.Resize "1600x webp q80" }}{{ end }}
   <a href="{{ $full.RelPermalink }}">
-    <img src="{{ $panel.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ div $w 2 }}w, {{ $panel.RelPermalink }} {{ $w }}w"
-      sizes="(min-width: 1200px) 400px, 33vw" width="{{ $w }}" height="{{ $h }}" alt="{{ .alt }}" decoding="async">
+    <img src="{{ $panel.RelPermalink }}" srcset="{{ delimit $srcset ", " }}"
+      sizes="33vw" width="{{ $panel.Width }}" height="{{ $panel.Height }}" alt="{{ .alt }}" decoding="async">
   </a>
   {{- end }}
 </div>

@@ -1,0 +1,52 @@
+{{- /* One small JPEG showing all of a post's photos, for feed readers. Takes
+     what photo-list.html returns (two photos or more) as "photos", and
+     "display". A triptych is three panels side by side in the first photo's
+     shape, as on the site. A gallery is rows of square-ish tiles in order:
+     the photos are spread over the rows as evenly as they go, and each row
+     fills the width, so there are no holes. */ -}}
+{{- $width := 900 -}}
+{{- $gap := 4 -}}
+{{- $photos := .photos -}}
+{{- $n := len $photos -}}
+{{- $cols := int (math.Ceil (math.Sqrt $n)) -}}
+{{- if le $n 3 }}{{ $cols = $n }}{{ end -}}
+{{- $rows := int (math.Ceil (div (float $n) $cols)) -}}
+{{- $tileW := div (sub $width (mul $gap (sub $cols 1))) $cols -}}
+{{- $tileH := $tileW -}}
+{{- $crop := "smart" -}}
+{{- if eq .display "triptych" -}}
+  {{- $crop = "center" -}}
+  {{- $first := (index $photos 0).img -}}
+  {{- $tileH = int (math.Round (div (mul (float $tileW) $first.Height) $first.Width)) -}}
+  {{- /* No taller than 1:2, so a tall first photo can't make a huge image. */ -}}
+  {{- $tileH = int (math.Min $tileH (mul 2 $tileW)) -}}
+{{- end -}}
+
+{{- /* Work out each tile, then draw them all on the first one, padded out to
+     the full size: Hugo has no way to start from an empty image. */ -}}
+{{- $base := false -}}
+{{- $overlays := slice -}}
+{{- $i := 0 -}}
+{{- range $r := seq 0 (sub $rows 1) -}}
+  {{- $in := div $n $rows -}}
+  {{- if lt $r (mod $n $rows) }}{{ $in = add $in 1 }}{{ end -}}
+  {{- $y := mul $r (add $tileH $gap) -}}
+  {{- $x := 0 -}}
+  {{- range $c := seq 0 (sub $in 1) -}}
+    {{- /* The space left, shared by the tiles left: widths add up exactly. */ -}}
+    {{- $left := sub $in $c -}}
+    {{- $w := div (sub (sub $width $x) (mul $gap (sub $left 1))) $left -}}
+    {{- $tile := (index $photos $i).img.Fill (printf "%dx%d jpg q90 %s" $w $tileH $crop) -}}
+    {{- if $base -}}
+      {{- $overlays = $overlays | append (images.Overlay $tile $x $y) -}}
+    {{- else -}}
+      {{- $base = $tile -}}
+    {{- end -}}
+    {{- $x = add $x $w $gap -}}
+    {{- $i = add $i 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- $height := sub (mul $rows (add $tileH $gap)) $gap -}}
+{{- $filters := slice (images.Padding 0 (sub $width $base.Width) (sub $height $tileH) 0 "#ffffff") -}}
+{{- $filters = $filters | append $overlays | append (images.Process "jpg q70") -}}
+{{- return $base.Filter $filters -}}
