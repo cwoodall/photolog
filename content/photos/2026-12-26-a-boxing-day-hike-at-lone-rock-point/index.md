@@ -4,6 +4,7 @@ date: 2026-12-26T22:17:14-05:00
 tags:
   - "hiking"
   - "burlingtonvt"
+  - "om_pen"
 image: "a-boxing-day-hike-at-lone-rock-point-1.jpg"
 display: "gallery"
 images:
@@ -17,4 +18,4 @@ taken: 2026-12-26
 hideTitle: true
 ---
 
-A boxing day hike at Lone Rock Point #hiking #burlingtonvt
+A boxing day hike at Lone Rock Point #hiking #burlingtonvt #om_pen
