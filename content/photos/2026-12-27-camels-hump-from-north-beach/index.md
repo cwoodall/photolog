@@ -5,9 +5,10 @@ tags:
   - "hiking"
   - "landscape"
   - "burlingtonvt"
+  - "om_pen"
 image: "camels-hump-from-north-beach.jpg"
 taken: 2026-12-26
 hideTitle: true
 ---
 
-Camels hump from north beach #hiking #landscape #burlingtonVT
+Camels hump from north beach #hiking #landscape #burlingtonVT #om_pen
