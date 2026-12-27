@@ -3,6 +3,8 @@ title: "Single-speed riding in the Fells"
 date: 2026-12-20T22:00:34-05:00
 tags:
   - "bikes"
+  - "fells"
+  - "om_pen"
 image: "riding-in-the-fells-1.jpg"
 display: "triptych"
 images:
@@ -15,4 +17,4 @@ hideTitle: true
 
 Single-speed riding in the Fells.
 
-The simplicity of riding a single speed in the woods is great. #bikes
+The simplicity of riding a single speed in the woods is great. #bikes #fells #om_pen
